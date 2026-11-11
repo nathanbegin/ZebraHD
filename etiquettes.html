@@ -2941,7 +2941,14 @@ $("listToggle").onclick=()=>setRC(!document.querySelector(".app").classList.cont
 try{ if(localStorage.getItem("zl_rc")==="1"){ document.querySelector(".app").classList.add("rc"); $("listToggle").querySelector(".lt-a").textContent="«"; } }catch(e){}
 placeList();
 applyTheme(); $("viewRead").checked=!!prefs.readable;
-setTimeout(()=>{ const m=/[#&?]panel=([^&]+)/.exec(location.hash+"&"+location.search); if(m) openPanelDlg(decodeURIComponent(m[1])); },400);
+// Lien venant de l'application de panneaux : la fenêtre ne s'ouvre qu'une fois le PIN saisi (une fenêtre modale rendrait l'écran du PIN inactif)
+setTimeout(()=>{
+  const m=/[#&?]panel=([^&]+)/.exec(location.hash+"&"+location.search); if(!m) return;
+  const go=()=>openPanelDlg(decodeURIComponent(m[1])), root=document.documentElement;
+  if(!root.classList.contains("locked")){ go(); return; }
+  const mo=new MutationObserver(()=>{ if(!root.classList.contains("locked")){ mo.disconnect(); setTimeout(go,150); } });
+  mo.observe(root,{attributes:true,attributeFilter:["class"]});
+},400);
 syncForm(); autoZoom(); refresh(); markClean(); a11yFix();
 fillTplSel(); fillLstSel(workListId); renderWork(); setCloud("off"); cloudLoad();
 let rzT; window.addEventListener("resize",()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if(!zoomManual) refresh(); },120); });
